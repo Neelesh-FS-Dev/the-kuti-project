@@ -52,7 +52,7 @@ export default function Footer() {
         </div>
 
         {/* Visit */}
-        <div className="col-span-2 flex flex-col gap-4 md:col-span-1">
+        <div className="flex flex-col gap-4">
           <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-cream/55">
             Visit
           </h3>
@@ -63,7 +63,13 @@ export default function Footer() {
             className="flex items-start gap-3 text-sm text-cream/75 transition-colors hover:text-cream"
           >
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-clay" />
-            <span>{site.address}</span>
+            <span>
+              {site.addressLines.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+            </span>
           </a>
           <a
             href={site.phoneHref}
