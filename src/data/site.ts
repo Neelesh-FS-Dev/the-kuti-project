@@ -1,9 +1,14 @@
 import type { NavLink, SiteInfo } from '../types'
 
-export const site: SiteInfo = {
+/**
+ * Café details. Anything not confirmed by the client is marked [PLACEHOLDER]
+ * in the UI or left null here. Address and phone come from the existing build.
+ */
+export const site = {
   name: 'The Kuti Project',
   tagline: 'Crafted Coffee • Thoughtful Food • Unhurried Moments',
-  taglineParts: ['Crafted Coffee', 'Thoughtful Food', 'Unhurried Moments'],
+  timezone: 'Asia/Kolkata',
+  hours: { open: '10:00', close: '23:00' },
   phone: '+91 86689 95947',
   phoneHref: 'tel:+918668995947',
   address:
@@ -13,29 +18,23 @@ export const site: SiteInfo = {
     'Ram Indu Park Colony, Baner',
     'Pune, Maharashtra',
   ],
-  hours: '10:00 AM – 11:00 PM',
-  costForTwo: '₹1,100 for two',
   instagram: '@kutipune',
   instagramUrl: 'https://www.instagram.com/kutipune',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=The+Kuti+Project+Ram+Indu+Park+Baner+Pune',
   mapsEmbedUrl:
     'https://www.google.com/maps?q=Ram+Indu+Park+Colony+Baner+Pune&output=embed',
-  cuisines: [
-    'Specialty Coffee',
-    'Cafe',
-    'Pizza',
-    'Sandwiches',
-    'Fast Food',
-    'Desserts',
-    'Beverages',
-  ],
-}
+  menuPdf: null,
+  bookingUrl: '#',
+  showDemoBanner: true,
+  features: { catering: false, careers: false },
+} satisfies SiteInfo
 
 export const navLinks: NavLink[] = [
-  { label: 'Home', to: '/' },
-  { label: 'About', to: '/about' },
   { label: 'Menu', to: '/menu' },
-  { label: 'Reviews', to: '/reviews' },
-  { label: 'Visit Us', to: '/visit' },
+  { label: 'Events', to: '/events' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'Reels', to: '/reels' },
+  { label: 'About', to: '/about' },
+  { label: 'Visit', to: '/visit' },
 ]

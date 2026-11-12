@@ -6,26 +6,33 @@
 /*  bg-cream, text-espresso, font-display, etc.                         */
 /* ------------------------------------------------------------------ */
 @theme {
-  /* Warm, coffee-inspired palette */
-  --color-cream: #fbf6ee;
-  --color-sand: #f3ead9;
-  --color-beige: #e7d8c2;
-  --color-clay: #c9a98a;
-  --color-mocha: #9a7456;
-  --color-coffee: #5a4332;
-  --color-espresso: #36281d;
-  --color-matcha: #7e8e5b;
-  --color-matchadeep: #5f6e42;
+  /* kuti palette, taken from the event posters. Confirm against the logo. */
+  --color-black: #111111;
+  --color-cream: #f6efe2;
+  --color-paper: #fffbf3;
+  --color-yellow: #ffd84d;
+  --color-pink: #ff4fa0;
+  --color-teal: #0e5c57;
+  --color-ink-muted: #5b5147;
 
-  /* Typography */
-  --font-display: 'Fraunces', ui-serif, Georgia, serif;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /* Legacy names used across components, mapped onto the palette above. */
+  --color-sand: #fffbf3;
+  --color-beige: #e9dcc5;
+  --color-clay: #ffd84d;
+  --color-mocha: #0e5c57;
+  --color-coffee: #5b5147;
+  --color-espresso: #111111;
+  --color-matcha: #ff4fa0;
+  --color-matchadeep: #0e5c57;
 
-  /* Soft shadows for premium card depth */
-  --shadow-soft: 0 10px 40px -12px rgba(54, 40, 29, 0.18);
-  --shadow-lift: 0 22px 60px -20px rgba(54, 40, 29, 0.32);
+  /* Typography: Archivo for display and posters, Work Sans for the body. */
+  --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
 
-  /* Easing */
+  /* One neutral elevation token. No coloured shadows. */
+  --shadow-soft: 0 8px 24px -12px rgba(17, 17, 17, 0.22);
+  --shadow-lift: 0 18px 40px -18px rgba(17, 17, 17, 0.3);
+
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -75,6 +82,15 @@
 }
 
 @layer components {
+  /* Poster label: condensed, heavy, uppercase. For banners and sticker labels only. */
+  .poster-label {
+    font-stretch: 75%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+  }
+
   /* Reusable glassmorphism surface */
   .glass {
     background: rgba(251, 246, 238, 0.6);
@@ -102,25 +118,77 @@
 }
 
 /* ------------------------------------------------------------------ */
-/*  Lenis smooth scroll — applied only while Lenis is active.           */
-/*  (iframe pointer-events rule intentionally omitted so the Visit-page */
-/*   Google Map stays interactive.)                                     */
+/*  Marquee and dialog motion.                                          */
 /* ------------------------------------------------------------------ */
-html.lenis,
-html.lenis body {
-  height: auto;
+
+@keyframes dlg-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
+@keyframes dlg-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
-/* Respect reduced-motion preferences */
+.dlg-overlay[data-state='open'] {
+  animation: dlg-fade 250ms ease-out;
+}
+.dlg-content[data-state='open'] {
+  animation: dlg-in 250ms ease-out;
+}
+.dlg-sheet[data-state='open'] {
+  animation: sheet-in 250ms ease-out;
+}
+
+/* Entrance helpers. CSS only, so the home page does not need Framer Motion. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.rise {
+  animation: rise 0.7s var(--ease-soft) both;
+}
+.rise-d1 { animation-delay: 0.15s; }
+.rise-d2 { animation-delay: 0.4s; }
+.rise-d3 { animation-delay: 0.55s; }
+.rise-d4 { animation-delay: 0.8s; }
+.fade-in {
+  animation: fade-in 0.2s ease-out both;
+}
+
+/* Respect reduced-motion preferences: no marquee, no scale, no scroll motion. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -129,6 +197,114 @@ html.lenis body {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+  .dlg-content[data-state='open'] {
+    animation: dlg-fade 250ms ease-out;
+    transform: translate(-50%, -50%);
+  }
 }
+
+/* Photo settles in on load. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-photo {
+  animation: settle 1s var(--ease-soft) 0.3s both;
+}
+
+/* Home banner motion. Opacity and transform only, once on load. */
+@keyframes banner-settle {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes banner-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes banner-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.banner-photo {
+  animation: banner-settle 1.2s var(--ease-soft) both;
+}
+.banner-rise {
+  animation: banner-rise 0.8s var(--ease-soft) 0.2s both;
+}
+.banner-fade {
+  animation: banner-fade 0.2s ease-out both;
+}
+.banner-label {
+  animation: banner-fade 0.2s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner-photo,
+  .banner-rise,
+  .banner-fade,
+  .banner-label {
+    animation: none;
+  }
+}
+
+/* The weekly calendar anchor clears the fixed header when the banner link scrolls to it. */
+#week-heading {
+  scroll-margin-top: 6rem;
+}
+
+/* Banner focus ring: yellow on the dark band. Unlayered, so it wins over the Button base class. */
+.banner-focus:focus-visible {
+  outline: 2px solid var(--color-yellow);
+  outline-offset: 3px;
+}
+
+/* Short landscape phones (height 500px and under): fit the banner without scrolling. */
+@media (max-height: 500px) {
+  .banner-pt {
+    padding-top: 5rem;
+    padding-bottom: 1rem;
+  }
+  .banner-h1 {
+    font-size: 2.25rem;
+    line-height: 1.05;
+  }
+  .banner-stack {
+    margin-top: 1rem;
+  }
+  .banner-address {
+    display: none;
+  }
+}
+
+/* Very short landscape phones (height 400px and under). */
+@media (max-height: 400px) {
+  .banner-h1 {
+    font-size: 1.75rem;
+  }
+  .banner-stack {
+    margin-top: 0.5rem;
+  }
+}
+

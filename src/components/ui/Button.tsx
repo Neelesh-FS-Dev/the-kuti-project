@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 
-type Variant = 'primary' | 'outline' | 'ghost'
+type Variant = 'primary' | 'yellow' | 'outline' | 'light' | 'ghost'
 type Size = 'md' | 'lg'
 
 interface BaseProps {
@@ -34,6 +34,10 @@ const sizes: Record<Size, string> = {
 }
 
 const variants: Record<Variant, string> = {
+  yellow:
+    'bg-yellow text-black hover:bg-yellow/90 hover:-translate-y-0.5',
+  light:
+    'border border-cream text-cream hover:bg-cream hover:text-black',
   primary:
     'bg-espresso text-cream shadow-[var(--shadow-soft)] hover:bg-coffee hover:shadow-[var(--shadow-lift)] hover:-translate-y-0.5',
   outline:

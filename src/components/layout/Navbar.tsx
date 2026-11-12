@@ -1,46 +1,73 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Coffee } from 'lucide-react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Menu, Coffee } from 'lucide-react'
 import { navLinks, site } from '../../data/site'
+import { istClock, openStatus } from '../../lib/time'
+import { useNow } from '../../lib/useNow'
 import Button from '../ui/Button'
+import { Dialog, DialogTrigger, SheetContent, DialogClose } from '../ui/Dialog'
+
+function OpenStatus() {
+  const now = useNow()
+  // Empty until mounted, so prerendered HTML never shows a stale state.
+  if (!now) {
+    return <span className="text-xs text-ink-muted">{`Daily ${site.hours.open}–${site.hours.close}`}</span>
+  }
+  const status = openStatus(istClock(now).minutes, site.hours)
+  return (
+    <span
+      className={`flex items-center gap-2 text-xs font-medium ${status.isOpen ? 'text-matchadeep' : 'text-ink-muted'}`}
+      role="status"
+    >
+      <span
+        aria-hidden
+        className={`h-2 w-2 rounded-full ${status.isOpen ? 'bg-matcha' : 'bg-clay'}`}
+      />
+      {status.label}
+    </span>
+  )
+}
 
 export default function Navbar() {
+  const isHome = useLocation().pathname === '/'
   const [scrolled, setScrolled] = useState(false)
-  const [open, setOpen] = useState(false)
-  const closeMenu = () => setOpen(false)
+  // Home only: hides on scroll down, returns on scroll up. Always shown near the top.
+  const [hidden, setHidden] = useState(false)
 
   useEffect(() => {
+    let lastY = window.scrollY
     let ticking = false
     const onScroll = () => {
       if (ticking) return
       ticking = true
       requestAnimationFrame(() => {
-        // setScrolled only re-renders when the boolean actually flips
-        setScrolled(window.scrollY > 24)
+        const y = window.scrollY
+        const delta = y - lastY
+        setScrolled(y > 24)
+        if (isHome) {
+          if (y < 80) setHidden(false)
+          else if (delta > 6) setHidden(true)
+          else if (delta < -6) setHidden(false)
+        }
+        lastY = y
         ticking = false
       })
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  // Lock body scroll while the mobile menu is open
-  useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [open])
+  }, [isHome])
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled ? 'glass shadow-[var(--shadow-soft)]' : 'bg-transparent'
-      }`}
+      onFocus={() => setHidden(false)}
+      className={
+        isHome
+          ? `fixed inset-x-0 top-0 z-50 border-b border-black/10 bg-cream/95 backdrop-blur-sm transition-transform duration-300 motion-reduce:transition-none ${hidden ? '-translate-y-full' : 'translate-y-0'}`
+          : `fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? 'glass shadow-[var(--shadow-soft)]' : 'bg-transparent'}`
+      }
     >
-      <nav className="container-page flex h-18 items-center justify-between py-4">
+      <nav aria-label="Main" className="container-page flex h-18 items-center justify-between gap-6 py-4">
         <Link
           to="/"
           className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-espresso"
@@ -51,18 +78,14 @@ export default function Navbar() {
           The Kuti Project
         </Link>
 
-        {/* Desktop nav */}
         <ul className="hidden items-center gap-1 lg:flex">
           {navLinks.map((link) => (
             <li key={link.to}>
               <NavLink
                 to={link.to}
-                end={link.to === '/'}
                 className={({ isActive }) =>
-                  `relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${
-                    isActive
-                      ? 'text-espresso'
-                      : 'text-coffee/70 hover:text-espresso'
+                  `relative inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors duration-300 ${
+                    isActive ? 'text-espresso' : 'text-ink-muted hover:text-espresso'
                   }`
                 }
               >
@@ -70,10 +93,7 @@ export default function Navbar() {
                   <span className="relative">
                     {link.label}
                     {isActive && (
-                      <motion.span
-                        layoutId="nav-underline"
-                        className="absolute -bottom-1 left-0 h-0.5 w-full rounded-full bg-clay"
-                      />
+                      <span className="absolute -bottom-1 left-0 h-0.5 w-full rounded-full bg-clay" />
                     )}
                   </span>
                 )}
@@ -82,67 +102,50 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="hidden lg:block">
-          <Button href={site.phoneHref} variant="primary" size="md">
-            Reserve a Table
+        <div className="hidden items-center gap-5 lg:flex">
+          <OpenStatus />
+          <Button to="/contact" variant="primary" size="md">
+            Contact
           </Button>
         </div>
 
-        {/* Mobile toggle */}
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-espresso transition-colors hover:bg-beige/60 lg:hidden"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-      </nav>
-
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="glass border-t border-white/30 lg:hidden"
-          >
-            <ul className="container-page flex flex-col gap-1 py-5">
+        <Dialog>
+          <DialogTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-espresso transition-colors hover:bg-beige/60 lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="h-6 w-6" />
+            </button>
+          </DialogTrigger>
+          <SheetContent title="Menu">
+            <OpenStatus />
+            <ul className="flex flex-col gap-1">
               {navLinks.map((link) => (
                 <li key={link.to}>
-                  <NavLink
-                    to={link.to}
-                    end={link.to === '/'}
-                    onClick={closeMenu}
-                    className={({ isActive }) =>
-                      `block rounded-2xl px-4 py-3 text-base font-medium transition-colors ${
-                        isActive
-                          ? 'bg-beige/70 text-espresso'
-                          : 'text-coffee/80 hover:bg-beige/50'
-                      }`
-                    }
-                  >
-                    {link.label}
-                  </NavLink>
+                  <DialogClose asChild>
+                    <Link
+                      to={link.to}
+                      className="flex min-h-11 items-center rounded-2xl px-4 text-base font-medium text-ink-muted hover:bg-beige/50"
+                    >
+                      {link.label}
+                    </Link>
+                  </DialogClose>
                 </li>
               ))}
-              <li className="mt-3">
-                <Button
-                  href={site.phoneHref}
-                  variant="primary"
-                  size="lg"
-                  className="w-full"
-                >
-                  Reserve a Table
-                </Button>
-              </li>
             </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <DialogClose asChild>
+              <Link
+                to="/contact"
+                className="mt-auto inline-flex min-h-11 items-center justify-center rounded-full bg-espresso px-6 text-sm font-medium text-cream"
+              >
+                Contact
+              </Link>
+            </DialogClose>
+          </SheetContent>
+        </Dialog>
+      </nav>
     </header>
   )
 }

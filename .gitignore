@@ -23,3 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+# Test output and local tooling
+test-results
+playwright-report
+
+# Original media archive (not served; kept out of public/ so it is not copied into dist/)
+media-archive

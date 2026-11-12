@@ -1,18 +1,10 @@
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import { useLenis } from "lenis/react";
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 
 export default function ScrollToTop() {
-  const { pathname } = useLocation();
-  const lenis = useLenis();
-
+  const { pathname } = useLocation()
   useEffect(() => {
-    if (lenis) {
-      lenis.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    }
-  }, [pathname, lenis]);
-
-  return null;
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [pathname])
+  return null
 }

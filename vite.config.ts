@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -11,8 +12,12 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('framer-motion')) return 'motion'
           if (id.includes('react-router')) return 'router'
+          if (id.includes('/gsap/')) return 'gsap'
         },
       },
     },
+  },
+  test: {
+    include: ['tests/unit/**/*.test.ts'],
   },
 })
